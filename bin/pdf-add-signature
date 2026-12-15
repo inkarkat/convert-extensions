@@ -18,7 +18,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" '[--direct] ([-%|--at VERTICAL-PERCENTAGE] [-c|--center|-r|--right] | [--geometry [WxH](+-)X(+-)Y]) [-o|--to TARGETDIR] [--] PDF-FILE [...] [-?|-h|--help]'
+    printf 'Usage: %q %s\n' "$(basename "$1")" '[--direct] ([-%|--at VERTICAL-PERCENTAGE] [-c|--center|-r|--right] | [--geometry [WxH](+-)X(+-)Y] [--gravity GRAVITY]) [-o|--to TARGETDIR] [--] PDF-FILE [...] [-?|-h|--help]'
 }
 printUsage()
 {
@@ -53,6 +53,8 @@ HELPDESCRIPTION
     --right|-r		Place the signature on the right side of the page.
     --geometry [WxH](+-)X(+-)Y
 			Place the signature at X/Y [with a size of WxH].
+    --gravity $(convert -list gravity | joinBy - '|')
+			Choose the base position for the signature placement.
     --to|-o TARGETDIR	Place the signed PDFs in the specified directory.
 HELPTEXT
 }
@@ -71,7 +73,8 @@ do
 	--at|-%)	shift; pagePercentage=${1:?}; shift;;
 	--right|-r)	shift; horizontalAlignment=East; alignmentOffset=$((200 * PDF_ADDSIGNATURE_DPI_SCALE / 100));;    # Empirical value for right margin; dunno why it's a bit smaller?!
 	--center|-c)	shift; horizontalAlignment=''; alignmentOffset=0;;
-	--geometry)	shift; positionArgs=(-gravity NorthWest -geometry "${1:?}"); shift;;
+	--gravity)	shift; positionArgs+=(-gravity "${1:?}"); shift;;
+	--geometry)	shift; positionArgs+=(-geometry "${1:?}"); shift;;
 	--to|-o)	shift
 			if [ ! -d "$1" ]; then
 			    printf >&2 "ERROR: Target directory '%s' does not exist\\n" "$1"
@@ -109,7 +112,7 @@ $((height * PDF_ADDSIGNATURE_SIGNATURE_SCALE / 100 * PDF_ADDSIGNATURE_DPI_SCALE 
 +$((verticalOffset > 0 ? verticalOffset : 0))
 
     positionArgs=(-gravity "${verticalAlignment}${horizontalAlignment}" -geometry "$geometry")
-    printf "Info: Placing signature at %s\n" "${geometry}"
+    printf "Info: Placing signature at --gravity %q --geometry %q\n" "${verticalAlignment}${horizontalAlignment}" "$geometry"
 fi
 
 ${DEBUG:+eval $(debugtrace --point main -o $- --)}
