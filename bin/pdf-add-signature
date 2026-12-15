@@ -18,7 +18,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" '[--direct] ([-%|--at VERTICAL-PERCENTAGE] [-c|--center|-r|--right] | [--geometry [WxH](+-)X(+-)Y] [--gravity GRAVITY]) [-o|--to TARGETDIR] [--] PDF-FILE [...] [-?|-h|--help]'
+    printf 'Usage: %q %s\n' "$(basename "$1")" '[--direct] ([-%|--at VERTICAL-PERCENTAGE] [-s|--scale SIGNATURE-PERCENTAGE] [-c|--center|-r|--right] | [--geometry [WxH](+-)X(+-)Y] [--gravity GRAVITY]) [-o|--to TARGETDIR] [--] PDF-FILE [...] [-?|-h|--help]'
 }
 printUsage()
 {
@@ -48,6 +48,9 @@ HELPDESCRIPTION
     --at|-% VERTICAL-PERCENTAGE
 			The vertical percentage of the page where the signature
 			should be placed. Default is ${pagePercentage}% from the top.
+    --scale|-s SIGNATURE-PERCENTAGE
+			Scale the signature to SIGNATURE-PERCENTAGE of its
+			original size. Default is ${PDF_ADDSIGNATURE_SIGNATURE_SCALE}%.
     --center|-c		Place the signature in the center of the page. Default
 			is ${horizontalAlignment}.
     --right|-r		Place the signature on the right side of the page.
@@ -61,6 +64,7 @@ HELPTEXT
 
 isDirect=
 pagePercentage=80
+scalePercentage=$PDF_ADDSIGNATURE_SIGNATURE_SCALE
 horizontalAlignment=West
 alignmentOffset=$((250 * PDF_ADDSIGNATURE_DPI_SCALE / 100))	# Empirical value for left margin.
 typeset -a positionArgs=()
@@ -71,6 +75,7 @@ do
 	--help|-h|-\?)	shift; printLongUsage "$0"; exit 0;;
 	--direct)	shift; isDirect=t;;
 	--at|-%)	shift; pagePercentage=${1:?}; shift;;
+	--scale|-s)	shift; scalePercentage=${1:?}; shift;;
 	--right|-r)	shift; horizontalAlignment=East; alignmentOffset=$((200 * PDF_ADDSIGNATURE_DPI_SCALE / 100));;    # Empirical value for right margin; dunno why it's a bit smaller?!
 	--center|-c)	shift; horizontalAlignment=''; alignmentOffset=0;;
 	--gravity)	shift; positionArgs+=(-gravity "${1:?}"); shift;;
@@ -105,9 +110,9 @@ if [ ${#positionArgs[@]} -eq 0 ]; then
     fi
     verticalOffset=$((pagePercentage * PERCENTAGE_FACTOR * PDF_ADDSIGNATURE_DPI_SCALE / 100))
 
-    geometry=$((width * PDF_ADDSIGNATURE_SIGNATURE_SCALE / 100 * PDF_ADDSIGNATURE_DPI_SCALE / 100))\
+    geometry=$((width * scalePercentage / 100 * PDF_ADDSIGNATURE_DPI_SCALE / 100))\
 'x'\
-$((height * PDF_ADDSIGNATURE_SIGNATURE_SCALE / 100 * PDF_ADDSIGNATURE_DPI_SCALE / 100))\
+$((height * scalePercentage / 100 * PDF_ADDSIGNATURE_DPI_SCALE / 100))\
 +${alignmentOffset:-0}\
 +$((verticalOffset > 0 ? verticalOffset : 0))
 
