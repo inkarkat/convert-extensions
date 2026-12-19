@@ -14,7 +14,7 @@ getShortUsage()
 	    ''|choose)
 		printf %s "${usageSep}${hadTopic:+ }" '--smallest|--largest|--min|--max|--min-width|--max-width|--min-height|--max-height|--min-both|--max-both'; hadTopic=t;;&
 	    ''|compare)
-		printf %s "${usageSep}${hadTopic:+ }" '-g|--greater|-s|--smaller|-lt|-le|-eq|-ne|-ge|-gt SIZE|WxH'; hadTopic=t;;&
+		printf %s "${usageSep}${hadTopic:+ }" '--greater|--smaller|-lt|-le|-eq|-ne|-ge|-gt SIZE|WxH'; hadTopic=t;;&
 	    ''|compare-options)
 		printf %s "${usageSep}${hadTopic:+ }" '[-A|--always-output|-S|--success-output]'; hadTopic=t;;&
 	    *)  [ "$hadTopic" ] || { echo "ERROR: Unknown short usage topic \"$1\"!" >&2; return 2; };;
@@ -202,8 +202,8 @@ do
 	--min-both)	shift; selectors=('fileWidth' 'fileHeight');	chooseOp=-lt; option choose;;
 	--max-both)	shift; selectors=('fileWidth' 'fileHeight');	chooseOp=-gt; option choose;;
 
-	--greater|-g)	shift; parseDimensions "$1"; shift; compareOp=-gt; parameter compare;;
-	--smaller|-s)	shift; parseDimensions "$1"; shift; compareOp=-lt; parameter compare;;
+	--greater)	shift; parseDimensions "$1"; shift; compareOp=-gt; parameter compare;;
+	--smaller)	shift; parseDimensions "$1"; shift; compareOp=-lt; parameter compare;;
 
 	-ne)		compareConjunction=-o;;&
 	-lt|-le|-eq|-ne|-ge|-gt)
